@@ -6,7 +6,6 @@ import Layout from '../components/layout/Layout'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import Select from '../components/ui/Select'
-import Checkbox from '../components/ui/Checkbox'
 import Alert from '../components/ui/Alert'
 import PhotosManager from '../features/publish/PhotosManager'
 import AvailabilityManager from '../features/publish/AvailabilityManager'
@@ -16,7 +15,7 @@ import { useSesion } from '../session/SesionContext'
 import { useToast } from '../components/ui/toast'
 import { formatCOP } from '../lib/format'
 import { DEFAULT_SPACE_CATEGORY, SPACE_CATEGORIES, type SpaceCategory } from '../lib/categories'
-import type { PeriodoInput, TipoVehiculo } from '../api/types'
+import type { PeriodoInput } from '../api/types'
 
 const TIPS = [
   'Una dirección precisa facilita la llegada.',
@@ -40,11 +39,9 @@ export default function Publish() {
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null)
   // Categoría del espacio. En el MVP solo 'PARKING' está habilitado (ver lib/categories).
   const [categoria, setCategoria] = useState<SpaceCategory>(DEFAULT_SPACE_CATEGORY)
-  const [tipoVehiculo, setTipoVehiculo] = useState<TipoVehiculo>('carro')
   const [precioHora, setPrecioHora] = useState(5000)
-  const [cubierto, setCubierto] = useState(true)
   const [condiciones, setCondiciones] = useState(
-    'Espacio para un carro. Ingresa por la puerta principal y respeta el horario reservado. No se permite dejar objetos fuera del vehículo.',
+    'Ingresa por la puerta principal y respeta el horario reservado.',
   )
   const [fotos, setFotos] = useState<string[]>([])
   // Sin periodo automático: el anfitrión agrega sus propias fechas (no pasadas).
@@ -66,9 +63,7 @@ export default function Publish() {
       const res = await crear.mutateAsync({
         direccion: direccion.trim(),
         categoria,
-        tipoVehiculo,
         precioHora,
-        cubierto,
         condiciones,
         periodos,
         fotos,
@@ -131,44 +126,23 @@ export default function Publish() {
               />
             </div>
 
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <Select
-                label="Tipo de vehículo"
-                value={tipoVehiculo}
-                onChange={(e) => setTipoVehiculo(e.target.value as TipoVehiculo)}
-                hint="Opciones: Carro, Moto o Ambos."
-                options={[
-                  { value: 'carro', label: 'Carro' },
-                  { value: 'moto', label: 'Moto' },
-                  { value: 'ambos', label: 'Ambos' },
-                ]}
+            <div className="mt-5">
+              <label className="mb-2 block text-sm font-semibold text-ink" htmlFor="precio">Precio por hora (COP)</label>
+              <input
+                id="precio"
+                type="number"
+                min={0}
+                step={500}
+                className={`w-full rounded-lg border bg-white px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 ${
+                  precioHora > 0 ? 'border-line focus:border-teal focus:ring-teal/20' : 'border-danger focus:ring-danger/20'
+                }`}
+                value={precioHora}
+                onChange={(e) => setPrecioHora(Number(e.target.value))}
               />
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-ink" htmlFor="precio">Precio por hora (COP)</label>
-                <input
-                  id="precio"
-                  type="number"
-                  min={0}
-                  step={500}
-                  className={`w-full rounded-lg border bg-white px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 ${
-                    precioHora > 0 ? 'border-line focus:border-teal focus:ring-teal/20' : 'border-danger focus:ring-danger/20'
-                  }`}
-                  value={precioHora}
-                  onChange={(e) => setPrecioHora(Number(e.target.value))}
-                />
-                <p className="mt-1.5 text-sm text-subtle">
-                  {precioHora > 0 ? `${formatCOP(precioHora)} · se mostrará antes de reservar.` : 'El precio debe ser mayor que 0.'}
-                </p>
-              </div>
+              <p className="mt-1.5 text-sm text-subtle">
+                {precioHora > 0 ? `${formatCOP(precioHora)} · se mostrará antes de reservar.` : 'El precio debe ser mayor que 0.'}
+              </p>
             </div>
-
-            <Checkbox
-              className="mt-5"
-              label="Cubierto"
-              description="El vehículo estará bajo techo."
-              checked={cubierto}
-              onChange={(e) => setCubierto(e.target.checked)}
-            />
 
             <div className="mt-5">
               <label className="mb-2 block text-sm font-semibold text-ink" htmlFor="condiciones">Condiciones de uso</label>

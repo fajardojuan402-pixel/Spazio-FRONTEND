@@ -157,8 +157,6 @@ export default function SpaceDetail() {
         {/* Info */}
         <div>
           <div className="flex flex-wrap gap-2">
-            <span className="chip capitalize">{space.tipoVehiculo}</span>
-            {space.cubierto && <span className="chip">Cubierto</span>}
             <span className="chip">{space.horario}</span>
           </div>
 

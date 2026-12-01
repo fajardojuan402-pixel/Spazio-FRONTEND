@@ -8,38 +8,17 @@ import { formatCOP } from '../../lib/format'
 
 const BOGOTA: [number, number] = [4.6097, -74.0817]
 
-/** Glifos SVG por tipo de vehículo (trazo blanco sobre el pin de color). */
-const VEHICLE_GLYPH: Record<string, string> = {
-  // Carro
-  carro:
-    '<path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14m-14 0v4a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h8v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-4M7.5 13.5h.01M16.5 13.5h.01" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
-  // Moto
-  moto:
-    '<circle cx="6" cy="16" r="2.3" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="18" cy="16" r="2.3" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8 16h5l2-4h3m-9 4 2.5-5H15m-7.5 0H5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
-  // Ambos (carro + moto): usamos el de carro con un punto extra
-  ambos:
-    '<path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14m-14 0v4a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h8v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-4M7.5 13.5h.01M16.5 13.5h.01" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
-}
+/** Glifo genérico de "espacio" (pin de ubicación, trazo blanco sobre el pin de color). */
+const SPACE_GLYPH =
+  '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="#fff" stroke-width="1.6"/>'
 
 /**
- * Pin llamativo de alto contraste con sombra (RF-01 / H6). Muestra el icono del
- * tipo de vehículo, una etiqueta de precio y, si el espacio es cubierto, un
- * distintivo. Cambia de color cuando está seleccionado.
+ * Pin llamativo de alto contraste con sombra (RF-01 / H6). Muestra un icono de
+ * ubicación y una etiqueta de precio. Cambia de color cuando está seleccionado.
  */
-function priceIcon(
-  precio: number,
-  active: boolean,
-  tipoVehiculo: string,
-  cubierto: boolean,
-): L.DivIcon {
+function priceIcon(precio: number, active: boolean): L.DivIcon {
   const bg = active ? '#0f766e' : '#14576a' // teal fuerte / teal
-  const glyph = VEHICLE_GLYPH[tipoVehiculo] ?? VEHICLE_GLYPH.carro
-  const cubiertoBadge = cubierto
-    ? `<span style="
-        display:inline-block; margin-left:4px; padding:0 4px; border-radius:4px;
-        background:#fde68a; color:#78350f; font-size:9px; font-weight:800;
-        vertical-align:middle;">CUBIERTO</span>`
-    : ''
+  const glyph = SPACE_GLYPH
   return L.divIcon({
     className: 'spazio-price-pin',
     html: `<div style="position:relative; width:40px; height:52px;">
@@ -55,7 +34,7 @@ function priceIcon(
         white-space:nowrap; background:#ffffff; color:#14303D;
         border:1.5px solid ${bg}; border-radius:999px; padding:1px 8px;
         font-size:11px; font-weight:800; box-shadow:0 2px 6px rgba(20,48,61,.25);
-        font-family:Inter,system-ui,sans-serif;">${formatCOP(precio)}/h${cubiertoBadge}</div>
+        font-family:Inter,system-ui,sans-serif;">${formatCOP(precio)}/h</div>
     </div>`,
     // 40×52 con la punta del pin en la base (centro-inferior del SVG, y=41).
     iconSize: [40, 52],
@@ -187,14 +166,14 @@ export default function MapPanel({
           <Marker
             key={s.id}
             position={[s.lat, s.lng]}
-            icon={priceIcon(s.precioHora, selected?.id === s.id, s.tipoVehiculo, s.cubierto)}
+            icon={priceIcon(s.precioHora, selected?.id === s.id)}
             eventHandlers={{ click: () => onSelect?.(s.id) }}
           >
             <Popup>
               <div className="min-w-[160px]">
                 <p className="font-bold text-ink">{s.titulo}</p>
                 <p className="text-sm text-subtle">
-                  {s.distanciaKm.toLocaleString('es-CO')} km · {s.cubierto ? 'Cubierto' : 'Descubierto'}
+                  {s.distanciaKm.toLocaleString('es-CO')} km
                 </p>
                 <p className="mt-1 font-extrabold text-teal">{formatCOP(s.precioHora)}/h</p>
                 <Link to={`/espacio/${s.id}`} className="mt-1 inline-block text-sm font-semibold text-teal underline">

@@ -1,4 +1,4 @@
-import type { ApiError, EstadoReserva, Periodo, SpaceSummary, TipoVehiculo } from '../types'
+import type { ApiError, EstadoReserva, Periodo, SpaceSummary } from '../types'
 import type { BackendBookingStatus, BackendSpace, BackendSpaceNearby } from './types'
 
 export const TZ_OFFSET = '-05:00'
@@ -135,8 +135,6 @@ export function mapSummary(space: BackendSpaceNearby | BackendSpace, distanciaKm
           ).horario
         : 'Consultar disponibilidad',
     precioHora: space.price_per_hour,
-    tipoVehiculo: 'ambos' as TipoVehiculo,
-    cubierto: false,
     foto: fotos[0],
     lat: space.latitude,
     lng: space.longitude,

@@ -46,8 +46,6 @@ export type EstadoReserva =
 /** Escenarios del pago simulado (SDD Tabla 3 / RF-06). */
 export type EscenarioPago = 'APROBADO' | 'RECHAZADO' | 'SIN_RESPUESTA'
 
-export type TipoVehiculo = 'carro' | 'moto' | 'ambos'
-
 // ---------------------------------------------------------------------------
 // Auth (RF-12, RF-13) — SDD M-05
 // ---------------------------------------------------------------------------
@@ -111,8 +109,6 @@ export interface SpaceSummary {
   distanciaKm: number
   horario: string
   precioHora: number
-  tipoVehiculo: TipoVehiculo
-  cubierto: boolean
   foto: string
   lat: number
   lng: number
@@ -146,9 +142,7 @@ export interface CreateSpaceRequest {
   direccion: string
   /** Categoría del espacio (enum del backend). En el MVP solo 'PARKING'. */
   categoria: SpaceCategory
-  tipoVehiculo: TipoVehiculo
   precioHora: number
-  cubierto: boolean
   condiciones: string
   periodos: PeriodoInput[]
   fotos: string[] // en el mock: data URLs; con backend: multipart

@@ -39,10 +39,6 @@ export default function ParkingCard({
           <p className="mt-0.5 text-sm text-subtle">
             {space.distanciaKm.toLocaleString('es-CO')} km · {space.horario}
           </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <span className="chip capitalize">{space.tipoVehiculo}</span>
-            {space.cubierto && <span className="chip-muted">Cubierto</span>}
-          </div>
           <div className="mt-3 flex items-end justify-between">
             <p className="text-xl font-extrabold text-teal">
               {formatCOP(space.precioHora)}
