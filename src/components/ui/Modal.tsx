@@ -71,10 +71,11 @@ export default function Modal({ open, onClose, title, children }: ModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-pop sm:p-7"
+        className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-2xl bg-white shadow-pop"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-1 flex items-start justify-between">
+        {/* Encabezado fijo */}
+        <div className="flex items-start justify-between p-6 pb-1 sm:p-7 sm:pb-1">
           <h2 className="text-2xl font-extrabold text-ink">{title}</h2>
           <button
             onClick={onClose}
@@ -84,7 +85,9 @@ export default function Modal({ open, onClose, title, children }: ModalProps) {
             <X size={22} />
           </button>
         </div>
-        {children}
+        {/* Cuerpo con scroll interno: evita que el contenido largo deje el
+            botón de acción fuera de la pantalla. */}
+        <div className="overflow-y-auto px-6 pb-6 sm:px-7 sm:pb-7">{children}</div>
       </div>
     </div>
   )
