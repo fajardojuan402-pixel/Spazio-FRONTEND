@@ -174,7 +174,7 @@ export default function AvailabilityManager({
           {periodos.length !== 1 ? 's' : ''}
         </Badge>
       </div>
-      <p className="mt-2 text-subtle">Agrega los periodos en los que se puede reservar tu parqueadero.</p>
+      <p className="mt-2 text-subtle">Agrega los periodos en los que se puede reservar tu espacio.</p>
 
       {/* Selector de modo */}
       <div className="mt-4 inline-flex rounded-lg border border-line p-1">

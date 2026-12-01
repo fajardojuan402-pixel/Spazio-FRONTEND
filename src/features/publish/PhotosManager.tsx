@@ -101,7 +101,7 @@ export default function PhotosManager({
       </p>
 
       {fotos[0] && (
-        <img src={fotos[0]} alt="Foto principal del parqueadero" className="mt-4 h-48 w-full rounded-xl object-cover" />
+        <img src={fotos[0]} alt="Foto principal del espacio" className="mt-4 h-48 w-full rounded-xl object-cover" />
       )}
 
       <div className="mt-3 grid grid-cols-2 gap-3">

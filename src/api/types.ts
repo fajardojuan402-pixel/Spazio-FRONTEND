@@ -2,6 +2,10 @@
 // Alineados con el SDD (vocabulario único, Tabla 3) y las RF/RN del SRS.
 // El backend (FastAPI + Supabase) y el mock deben respetar estos tipos.
 
+import type { SpaceCategory } from '../lib/categories'
+
+export type { SpaceCategory }
+
 // ---------------------------------------------------------------------------
 // Errores
 // ---------------------------------------------------------------------------
@@ -140,6 +144,8 @@ export interface PeriodoInput {
 
 export interface CreateSpaceRequest {
   direccion: string
+  /** Categoría del espacio (enum del backend). En el MVP solo 'PARKING'. */
+  categoria: SpaceCategory
   tipoVehiculo: TipoVehiculo
   precioHora: number
   cubierto: boolean

@@ -57,7 +57,7 @@ export default function Register() {
       <p className="eyebrow">Bienvenido a SPAZIO</p>
       <h1 className="mt-2 text-4xl font-extrabold text-ink">Crea tu cuenta</h1>
       <p className="mt-3 text-subtle">
-        Tu espacio en la ciudad empieza aquí. Regístrate para reservar o publicar un parqueadero.
+        Tu espacio en la ciudad empieza aquí. Regístrate para reservar o publicar un espacio.
       </p>
 
       {errors.root && (

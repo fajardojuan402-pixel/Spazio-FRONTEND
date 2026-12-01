@@ -6,7 +6,7 @@ import { initials } from '../../lib/format'
 import Logo from './Logo'
 
 const NAV_BASE = [
-  { to: '/buscar', label: 'Buscar parqueadero' },
+  { to: '/buscar', label: 'Buscar espacio' },
   { to: '/mis-reservas', label: 'Mis reservas' },
   { to: '/publicar', label: 'Publicar espacio' },
 ]

@@ -43,7 +43,7 @@ export default function AuthLayout({ title, children }: { title: string; childre
               <div className="text-white">
                 <h2 className="text-4xl font-extrabold leading-tight">{title}</h2>
                 <p className="mt-4 max-w-sm text-white/85">
-                  Encuentra parqueadero, conoce el precio y reserva antes de llegar. Todo, en un mismo lugar.
+                  Encuentra tu espacio, conoce el precio y reserva antes de llegar. Todo, en un mismo lugar.
                 </p>
                 <div className="mt-6 flex gap-6 text-sm font-medium text-white/90">
                   <span className="flex items-center gap-2">

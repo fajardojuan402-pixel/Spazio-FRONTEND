@@ -4,6 +4,8 @@ import { ChevronDown } from 'lucide-react'
 interface Option {
   value: string
   label: string
+  /** Si la opción no puede seleccionarse (se muestra en gris). */
+  disabled?: boolean
 }
 
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
@@ -32,7 +34,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
           {...rest}
         >
           {options.map((o) => (
-            <option key={o.value} value={o.value}>
+            <option key={o.value} value={o.value} disabled={o.disabled}>
               {o.label}
             </option>
           ))}

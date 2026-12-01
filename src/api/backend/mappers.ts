@@ -122,7 +122,7 @@ export function mapSummary(space: BackendSpaceNearby | BackendSpace, distanciaKm
   return {
     id: space.id,
     hostId: space.host_id,
-    titulo: space.title || 'Parqueadero en Bogotá',
+    titulo: space.title || 'Espacio en Bogotá',
     direccion: space.address,
     distanciaKm,
     horario:

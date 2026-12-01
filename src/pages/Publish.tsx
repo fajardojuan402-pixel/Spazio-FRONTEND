@@ -15,6 +15,7 @@ import { useCreateSpace } from '../hooks/queries'
 import { useSesion } from '../session/SesionContext'
 import { useToast } from '../components/ui/toast'
 import { formatCOP } from '../lib/format'
+import { DEFAULT_SPACE_CATEGORY, SPACE_CATEGORIES, type SpaceCategory } from '../lib/categories'
 import type { PeriodoInput, TipoVehiculo } from '../api/types'
 
 const TIPS = [
@@ -25,7 +26,7 @@ const TIPS = [
 ]
 
 /**
- * P-09 Publicar parqueadero (RF-03, RF-05). "Publicar" queda deshabilitado
+ * P-09 Publicar espacio (RF-03, RF-05). "Publicar" queda deshabilitado
  * hasta tener dirección, precio > 0 y al menos un periodo válido, indicando
  * qué falta. Al publicar por primera vez activa el rol anfitrión.
  */
@@ -37,6 +38,8 @@ export default function Publish() {
 
   const [direccion, setDireccion] = useState('Cra. 9 # 22-18, Bogotá')
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null)
+  // Categoría del espacio. En el MVP solo 'PARKING' está habilitado (ver lib/categories).
+  const [categoria, setCategoria] = useState<SpaceCategory>(DEFAULT_SPACE_CATEGORY)
   const [tipoVehiculo, setTipoVehiculo] = useState<TipoVehiculo>('carro')
   const [precioHora, setPrecioHora] = useState(5000)
   const [cubierto, setCubierto] = useState(true)
@@ -62,6 +65,7 @@ export default function Publish() {
     try {
       const res = await crear.mutateAsync({
         direccion: direccion.trim(),
+        categoria,
         tipoVehiculo,
         precioHora,
         cubierto,
@@ -75,7 +79,7 @@ export default function Publish() {
         actualizarCuenta({ rolAnfitrion: true })
         toast.show('Tu rol de anfitrión quedó activado', 'success')
       } else {
-        toast.show('Tu parqueadero quedó publicado', 'success')
+        toast.show('Tu espacio quedó publicado', 'success')
       }
       navigate('/buscar')
     } catch (e) {
@@ -91,7 +95,7 @@ export default function Publish() {
     <Layout wide>
       <header className="max-w-2xl">
         <p className="eyebrow">Para quienes tienen un espacio</p>
-        <h1 className="mt-2 text-4xl font-extrabold text-ink">Publica tu parqueadero</h1>
+        <h1 className="mt-2 text-4xl font-extrabold text-ink">Publica tu espacio</h1>
         <p className="mt-3 text-subtle">
           Completa los datos, agrega hasta 3 fotos y define cuándo estará disponible.
         </p>
@@ -110,6 +114,20 @@ export default function Publish() {
                   setDireccion(dir)
                   setCoords(c)
                 }}
+              />
+            </div>
+
+            <div className="mt-5">
+              <Select
+                label="Tipo de espacio"
+                value={categoria}
+                onChange={(e) => setCategoria(e.target.value as SpaceCategory)}
+                hint="Por ahora solo está disponible Parqueadero; las demás categorías se habilitarán pronto."
+                options={SPACE_CATEGORIES.map((c) => ({
+                  value: c.value,
+                  label: c.enabled ? c.label : `${c.label} (próximamente)`,
+                  disabled: !c.enabled,
+                }))}
               />
             </div>
 

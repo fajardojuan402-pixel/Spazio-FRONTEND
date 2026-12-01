@@ -240,8 +240,8 @@ export class BackendApiClient implements ApiClient {
     const created = await this.request<BackendSpaceCreate>('/spaces/', {
       method: 'POST',
       body: JSON.stringify({
-        title: body.direccion.split(',')[0]?.slice(0, 150) || 'Parqueadero',
-        category: 'PARKING',
+        title: body.direccion.split(',')[0]?.slice(0, 150) || 'Espacio en Bogotá',
+        category: body.categoria,
         address: body.direccion,
         conditions: body.condiciones,
         price_per_hour: body.precioHora,
@@ -283,7 +283,7 @@ export class BackendApiClient implements ApiClient {
         }
         return {
           id: s.id,
-          titulo: s.title || 'Parqueadero en Bogotá',
+          titulo: s.title || 'Espacio en Bogotá',
           direccion: s.address,
           precioHora: s.price_per_hour,
           activo: s.is_active,
@@ -460,7 +460,7 @@ export class BackendApiClient implements ApiClient {
       segundosRestantes: segundosRestantes(b.locked_until),
       espacio: {
         id: space.id,
-        titulo: space.title || 'Parqueadero en Bogotá',
+        titulo: space.title || 'Espacio en Bogotá',
         direccion: space.address,
         foto: fotosDe(space)[0],
       },
@@ -483,7 +483,7 @@ export class BackendApiClient implements ApiClient {
 
     const items: BookingListItem[] = await Promise.all(
       bookings.map(async (b) => {
-        let titulo = 'Parqueadero en Bogotá'
+        let titulo = 'Espacio en Bogotá'
         let direccion = 'Bogotá'
         let foto = FOTOS_FALLBACK[0]
         try {

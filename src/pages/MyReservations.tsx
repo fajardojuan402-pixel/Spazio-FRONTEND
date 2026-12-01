@@ -73,7 +73,7 @@ export default function MyReservations() {
           </p>
         </div>
         <Link to="/buscar" className="btn-primary">
-          Buscar parqueadero <SearchIcon size={18} />
+          Buscar espacio <SearchIcon size={18} />
         </Link>
       </div>
 
@@ -122,8 +122,8 @@ export default function MyReservations() {
           <div className="p-6">
             <EmptyState
               title="Aún no tienes reservas aquí"
-              description="Cuando reserves un parqueadero, aparecerá en esta lista."
-              actions={<Link to="/buscar" className="btn-primary">Buscar parqueadero</Link>}
+              description="Cuando reserves un espacio, aparecerá en esta lista."
+              actions={<Link to="/buscar" className="btn-primary">Buscar espacio</Link>}
             />
           </div>
         ) : (
@@ -133,7 +133,7 @@ export default function MyReservations() {
               <table className="w-full min-w-[720px] text-left">
                 <thead>
                   <tr className="border-b border-line text-xs font-semibold uppercase tracking-wide text-subtle">
-                    <th className="px-5 py-4">Parqueadero</th>
+                    <th className="px-5 py-4">Espacio</th>
                     <th className="px-5 py-4">Fecha</th>
                     <th className="px-5 py-4">Horario</th>
                     <th className="px-5 py-4">Monto</th>

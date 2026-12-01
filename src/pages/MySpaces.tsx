@@ -53,7 +53,7 @@ export default function MySpaces() {
           <p className="eyebrow">Para anfitriones</p>
           <h1 className="mt-2 text-4xl font-extrabold text-ink">Mis espacios</h1>
           <p className="mt-3 max-w-xl text-subtle">
-            Gestiona los parqueaderos que publicaste: cambia el precio por hora, agrega días de
+            Gestiona los espacios que publicaste: cambia el precio por hora, agrega días de
             disponibilidad, pausa una publicación o elimínala.
           </p>
         </div>
@@ -80,7 +80,7 @@ export default function MySpaces() {
         ) : spaces.length === 0 ? (
           <EmptyState
             title="Todavía no has publicado espacios"
-            description="Cuando publiques un parqueadero aparecerá aquí para que lo gestiones."
+            description="Cuando publiques un espacio aparecerá aquí para que lo gestiones."
             actions={
               <Link to="/publicar" className="btn-primary">
                 Publicar mi primer espacio

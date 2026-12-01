@@ -118,7 +118,7 @@ export default function Search() {
     <Layout wide>
       <header className="max-w-2xl">
         <p className="eyebrow">Encuentra tu espacio</p>
-        <h1 className="mt-2 text-4xl font-extrabold text-ink">¿Dónde necesitas parquear?</h1>
+        <h1 className="mt-2 text-4xl font-extrabold text-ink">¿Dónde necesitas un espacio?</h1>
         <p className="mt-3 text-subtle">
           Busca por dirección o barrio y compara espacios cerca de tu destino.
         </p>
