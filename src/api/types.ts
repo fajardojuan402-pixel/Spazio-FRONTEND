@@ -142,6 +142,8 @@ export interface CreateSpaceRequest {
   direccion: string
   /** Categoría del espacio (enum del backend). En el MVP solo 'PARKING'. */
   categoria: SpaceCategory
+  /** Título / nombre del espacio que escribe el anfitrión (máx. 150, backend). */
+  titulo: string
   precioHora: number
   condiciones: string
   periodos: PeriodoInput[]

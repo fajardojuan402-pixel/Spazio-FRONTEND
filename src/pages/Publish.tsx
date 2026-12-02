@@ -35,6 +35,7 @@ export default function Publish() {
   const toast = useToast()
   const crear = useCreateSpace()
 
+  const [titulo, setTitulo] = useState('Parqueadero en Bogotá')
   const [direccion, setDireccion] = useState('Cra. 9 # 22-18, Bogotá')
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null)
   // Categoría del espacio. En el MVP solo 'PARKING' está habilitado (ver lib/categories).
@@ -50,17 +51,19 @@ export default function Publish() {
   // Qué falta para poder publicar (RF-03).
   const faltantes = useMemo(() => {
     const f: string[] = []
+    if (!titulo.trim()) f.push('el título')
     if (!direccion.trim()) f.push('la dirección')
     if (!(precioHora > 0)) f.push('un precio mayor que 0')
     if (periodos.length === 0) f.push('al menos un periodo')
     return f
-  }, [direccion, precioHora, periodos])
+  }, [titulo, direccion, precioHora, periodos])
 
   const puedePublicar = faltantes.length === 0
 
   const onPublicar = async () => {
     try {
       const res = await crear.mutateAsync({
+        titulo: titulo.trim(),
         direccion: direccion.trim(),
         categoria,
         precioHora,
@@ -101,6 +104,28 @@ export default function Publish() {
         <div className="space-y-6">
           <section className="card p-6">
             <h2 className="text-2xl font-bold text-ink">Información del espacio</h2>
+
+            <div className="mt-5">
+              <label className="mb-2 block text-sm font-semibold text-ink" htmlFor="titulo">
+                Título del espacio
+              </label>
+              <input
+                id="titulo"
+                type="text"
+                maxLength={150}
+                placeholder="Ej: Parqueadero cubierto cerca al centro"
+                className={`w-full rounded-lg border bg-white px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 ${
+                  titulo.trim() ? 'border-line focus:border-teal focus:ring-teal/20' : 'border-danger focus:ring-danger/20'
+                }`}
+                value={titulo}
+                onChange={(e) => setTitulo(e.target.value)}
+              />
+              <p className="mt-1.5 text-sm text-subtle">
+                {titulo.trim()
+                  ? `${titulo.length}/150 · así verán tu espacio los usuarios.`
+                  : 'Escribe un nombre para tu espacio (máx. 150 caracteres).'}
+              </p>
+            </div>
 
             <div className="mt-5">
               <LocationPicker

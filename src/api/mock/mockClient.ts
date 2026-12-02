@@ -188,7 +188,7 @@ export class MockApiClient implements ApiClient {
     const nuevo: SpaceDetail = {
       id,
       hostId: SEED_USER.id,
-      titulo: 'Espacio en Bogotá',
+      titulo: body.titulo.trim() || 'Espacio en Bogotá',
       direccion: body.direccion,
       distanciaKm: 0.5,
       horario: primero ? `${primero.desde} – ${primero.hasta}` : '—',

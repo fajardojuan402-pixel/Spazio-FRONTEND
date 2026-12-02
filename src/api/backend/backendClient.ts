@@ -240,7 +240,10 @@ export class BackendApiClient implements ApiClient {
     const created = await this.request<BackendSpaceCreate>('/spaces/', {
       method: 'POST',
       body: JSON.stringify({
-        title: body.direccion.split(',')[0]?.slice(0, 150) || 'Espacio en Bogotá',
+        title:
+          body.titulo.trim().slice(0, 150) ||
+          body.direccion.split(',')[0]?.slice(0, 150) ||
+          'Espacio en Bogotá',
         category: body.categoria,
         address: body.direccion,
         conditions: body.condiciones,
