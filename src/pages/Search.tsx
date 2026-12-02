@@ -9,6 +9,7 @@ import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
 import { useSearchSpaces } from '../hooks/queries'
+import { useSesion } from '../session/SesionContext'
 import { api } from '../api/client'
 import type { SearchParams } from '../api/types'
 
@@ -21,6 +22,7 @@ const RADIOS = [1, 2, 5]
  * Cambiar sitio" y mapa real (Leaflet) con marcadores sincronizados a la tarjeta.
  */
 export default function Search() {
+  const { cuenta } = useSesion()
   const [place, setPlace] = useState('Centro, Bogotá')
   const [radio, setRadio] = useState(1)
   const [coords, setCoords] = useState<{ lat: number; lng: number } | undefined>()
@@ -110,7 +112,9 @@ export default function Search() {
     setQuery((q) => ({ ...q, radioKm: siguiente }))
   }
 
-  const resultados = data ?? []
+  // No mostramos al anfitrión sus propios espacios en la búsqueda: no tiene
+  // sentido reservar un espacio propio (el backend ya impide la auto-reserva).
+  const resultados = (data ?? []).filter((s) => s.hostId !== cuenta?.id)
   const selectedSpace = resultados.find((s) => s.id === selected) ?? resultados[0]
   const sinResultados = !isFetching && !isError && resultados.length === 0
 
