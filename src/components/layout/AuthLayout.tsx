@@ -4,8 +4,9 @@ import { CalendarCheck, MapPin, ShieldCheck } from 'lucide-react'
 import Footer from './Footer'
 import Logo from './Logo'
 
-const HERO_IMG =
-  'https://images.unsplash.com/photo-1549921296-3a6b3c0a3a4a?auto=format&fit=crop&w=1000&q=70'
+// Imagen local servida desde /public. El nombre lleva espacios, por eso la
+// ruta va codificada (%20) para que cargue sin problemas en el navegador.
+const HERO_IMG = '/Espacio%20de%20coworking%20con%20vista%20urbana.png'
 
 /**
  * Layout de P-01 (Registro) y P-02 (Login): header simple + panel visual de
@@ -34,7 +35,7 @@ export default function AuthLayout({ title, children }: { title: string; childre
       <main className="flex-1">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-10 lg:grid-cols-2 lg:gap-16 lg:px-8">
           <div className="relative hidden overflow-hidden rounded-2xl bg-ink lg:block">
-            <img src={HERO_IMG} alt="Calle arbolada en Bogotá" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={HERO_IMG} alt="Espacio de coworking con vista urbana en Bogotá" className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/10" />
             <div className="relative flex h-full min-h-[560px] flex-col justify-between p-8">
               <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-teal">
