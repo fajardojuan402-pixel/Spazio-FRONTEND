@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api/client'
+import { useSesion } from '../session/SesionContext'
 import type {
   AddAvailabilityRequest,
   AddRecurringAvailabilityRequest,
@@ -43,8 +44,11 @@ export function useCreateSpace() {
 // --- Mis espacios (gestión del anfitrión) -----------------------------------
 
 export function useMySpaces() {
+  const { cuenta } = useSesion()
   return useQuery({
-    queryKey: ['spaces', 'mine'],
+    // Incluimos el id del usuario en la clave para que la caché nunca se
+    // comparta entre cuentas distintas en la misma pestaña.
+    queryKey: ['spaces', 'mine', cuenta?.id],
     queryFn: () => api.mySpaces(),
   })
 }
@@ -136,8 +140,11 @@ export function useReleaseHold() {
 }
 
 export function useMyBookings(estado: EstadoFiltro) {
+  const { cuenta } = useSesion()
   return useQuery({
-    queryKey: ['bookings', 'me', estado],
+    // El id del usuario forma parte de la clave para que las reservas nunca
+    // se compartan entre cuentas distintas en la misma pestaña.
+    queryKey: ['bookings', 'me', cuenta?.id, estado],
     queryFn: () => api.myBookings(estado),
   })
 }

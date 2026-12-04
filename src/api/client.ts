@@ -11,3 +11,13 @@ const baseUrl = import.meta.env.VITE_API_URL ?? ''
 export const api: ApiClient = useMock ? new MockApiClient() : new BackendApiClient(baseUrl)
 
 export const IS_MOCK = useMock
+
+/**
+ * Reinicia el estado de dominio del cliente al cambiar de sesión. En modo mock
+ * limpia el estado en memoria (reservas, espacios, calificaciones) para que no
+ * se filtre entre usuarios en la misma pestaña. Con el backend real no hay
+ * estado local que reiniciar, así que es una operación nula.
+ */
+export function resetApiState(): void {
+  if (api instanceof MockApiClient) api.reset()
+}

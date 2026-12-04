@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { resetApiState } from '../api/client'
 import type { Cuenta, Sesion } from './types'
 
 const STORAGE_KEY = 'spazio.sesion'
@@ -30,11 +32,26 @@ function leerSesion(): Sesion | null {
  */
 export function SesionProvider({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<Sesion | null>(() => leerSesion())
+  const queryClient = useQueryClient()
 
-  const iniciar = useCallback((nueva: Sesion) => {
-    setSesion(nueva)
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(nueva))
-  }, [])
+  /**
+   * Limpia todo rastro del usuario anterior al cambiar de sesión: la caché de
+   * React Query (reservas, mis espacios, etc.) y el estado en memoria del
+   * cliente (mock). Evita que un usuario vea datos de otro en la misma pestaña.
+   */
+  const limpiarDatosDeSesion = useCallback(() => {
+    queryClient.clear()
+    resetApiState()
+  }, [queryClient])
+
+  const iniciar = useCallback(
+    (nueva: Sesion) => {
+      limpiarDatosDeSesion()
+      setSesion(nueva)
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(nueva))
+    },
+    [limpiarDatosDeSesion],
+  )
 
   const actualizarCuenta = useCallback((parcial: Partial<Cuenta>) => {
     setSesion((prev) => {
@@ -48,7 +65,8 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   const cerrar = useCallback(() => {
     setSesion(null)
     sessionStorage.removeItem(STORAGE_KEY)
-  }, [])
+    limpiarDatosDeSesion()
+  }, [limpiarDatosDeSesion])
 
   // Escucha el evento global de 401 emitido por el ApiClient.
   useEffect(() => {

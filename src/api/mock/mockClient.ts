@@ -96,6 +96,20 @@ export class MockApiClient implements ApiClient {
   // Calificaciones creadas en memoria durante la sesión (RI-05).
   private ratings: RatingItem[] = []
 
+  /**
+   * Reinicia todo el estado de dominio a los valores semilla. Se llama al
+   * cerrar/iniciar sesión para que los datos de un usuario no sobrevivan a
+   * otro en la misma pestaña (el cliente mock es un singleton de módulo).
+   */
+  reset(): void {
+    this.spaces = SEED_SPACES.map((s) => ({ ...s }))
+    this.bookings = new Map()
+    this.listados = seedBookings()
+    this.availabilities = new Map()
+    this.availSembrados = new Set()
+    this.ratings = []
+  }
+
   // --- Auth -----------------------------------------------------------------
 
   async register(body: RegisterRequest): Promise<LoginResponse> {
