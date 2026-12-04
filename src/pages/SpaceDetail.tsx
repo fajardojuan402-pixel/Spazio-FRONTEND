@@ -8,8 +8,9 @@ import Badge from '../components/ui/Badge'
 import Alert from '../components/ui/Alert'
 import Skeleton from '../components/ui/Skeleton'
 import DatePicker from '../components/ui/DatePicker'
-import { useSpace, useCreateBooking } from '../hooks/queries'
+import { useSpace, useCreateBooking, useUserRatingSummary } from '../hooks/queries'
 import { useSesion } from '../session/SesionContext'
+import StarRating from '../components/ui/StarRating'
 import { bloquesPorFecha, type BloqueHorario } from '../api/backend/mappers'
 import { formatCOP, formatShortDate } from '../lib/format'
 import { calcularMonto } from '../lib/pricing'
@@ -28,6 +29,8 @@ export default function SpaceDetail() {
   const { data: space, isLoading, isError, refetch } = useSpace(id)
   const crearReserva = useCreateBooking()
   const { cuenta } = useSesion()
+  // Reputación del anfitrión del espacio (RI-05).
+  const { data: reputacion } = useUserRatingSummary(space?.hostId)
 
   const [principal, setPrincipal] = useState(0)
   // Sin fecha automática: el usuario elige su propia fecha (no pasada).
@@ -127,6 +130,17 @@ export default function SpaceDetail() {
         {space.direccion} · Bogotá
         <span className="text-teal">· A {space.distanciaKm.toLocaleString('es-CO')} km de tu búsqueda</span>
       </p>
+
+      {/* Reputación del anfitrión (RI-05) */}
+      {reputacion && reputacion.total > 0 && reputacion.promedio != null && (
+        <div className="mt-3 flex items-center gap-2">
+          <StarRating value={reputacion.promedio} size={18} />
+          <span className="text-sm font-semibold text-ink">{reputacion.promedio.toFixed(1)}</span>
+          <span className="text-sm text-subtle">
+            · {reputacion.total} calificación{reputacion.total !== 1 ? 'es' : ''} del anfitrión
+          </span>
+        </div>
+      )}
 
       {/* Galería: foto principal con relación de aspecto fija + tira de miniaturas */}
       <div className="mt-6">

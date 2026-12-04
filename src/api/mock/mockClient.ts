@@ -27,6 +27,9 @@ import {
   type MyBookingsResponse,
   type PayRequest,
   type PayResponse,
+  type RateBookingRequest,
+  type RatingItem,
+  type RatingSummary,
   type RegisterRequest,
   type SearchParams,
   type SpaceDetail,
@@ -90,6 +93,8 @@ export class MockApiClient implements ApiClient {
   // a partir de los periodos del espacio la primera vez que se consultan.
   private availabilities: Map<string, MockAvailability[]> = new Map()
   private availSembrados = new Set<string>()
+  // Calificaciones creadas en memoria durante la sesión (RI-05).
+  private ratings: RatingItem[] = []
 
   // --- Auth -----------------------------------------------------------------
 
@@ -510,7 +515,8 @@ export class MockApiClient implements ApiClient {
   // --- Mis reservas y cancelación ------------------------------------------
 
   async myBookings(estado?: EstadoFiltro): Promise<MyBookingsResponse> {
-    const all = this.listados
+    const calificadas = new Set(this.ratings.map((r) => r.bookingId))
+    const all = this.listados.map((r) => ({ ...r, yaCalificada: calificadas.has(r.id) }))
     const contadores = {
       todas: all.length,
       confirmada: all.filter((r) => r.estado === 'CONFIRMADA').length,
@@ -538,5 +544,53 @@ export class MockApiClient implements ApiClient {
     r.estado = 'CANCELADA'
     r.motivo = reembolso.pct === 100 ? 'Reembolso 100% aplicado' : 'Sin reembolso (menos de 24 h)'
     return delay({ estado: 'CANCELADA', reembolso: reembolso.monto })
+  }
+
+  // --- Calificaciones (RI-05) -----------------------------------------------
+
+  async rateBooking(body: RateBookingRequest): Promise<RatingItem> {
+    const reserva = this.listados.find((x) => x.id === body.bookingId)
+    if (!reserva) {
+      throw new ApiException(404, { code: 'not_found', message: 'La reserva no existe o no participaste en ella.' })
+    }
+    if (reserva.estado !== 'CONFIRMADA') {
+      throw new ApiException(400, {
+        code: 'not_confirmed',
+        message: 'Solo se pueden calificar reservas confirmadas.',
+      })
+    }
+    if (this.ratings.some((r) => r.bookingId === body.bookingId)) {
+      throw new ApiException(409, { code: 'already_rated', message: 'Ya calificaste esta reserva.' })
+    }
+    if (body.score < 1 || body.score > 5 || !Number.isInteger(body.score)) {
+      throw new ApiException(400, { code: 'invalid_score', message: 'El puntaje debe ser un entero entre 1 y 5.' })
+    }
+    // En el mock, el anfitrión de los espacios es el usuario semilla.
+    const nuevo: RatingItem = {
+      id: uid('rt'),
+      bookingId: body.bookingId,
+      autorId: 'u-actual',
+      destinatarioId: SEED_USER.id,
+      score: body.score,
+      comentario: body.comentario?.trim() || undefined,
+      fecha: new Date().toISOString(),
+    }
+    this.ratings.push(nuevo)
+    return delay(nuevo)
+  }
+
+  async userRatingSummary(userId: string): Promise<RatingSummary> {
+    const recibidas = this.ratings.filter((r) => r.destinatarioId === userId)
+    const total = recibidas.length
+    const promedio =
+      total > 0 ? Math.round((recibidas.reduce((s, r) => s + r.score, 0) / total) * 100) / 100 : null
+    return delay({ usuarioId: userId, total, promedio })
+  }
+
+  async userRatings(userId: string): Promise<RatingItem[]> {
+    const recibidas = this.ratings
+      .filter((r) => r.destinatarioId === userId)
+      .sort((a, b) => (a.fecha < b.fecha ? 1 : -1))
+    return delay([...recibidas])
   }
 }

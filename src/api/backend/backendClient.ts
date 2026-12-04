@@ -24,6 +24,9 @@ import {
   type PayRequest,
   type PayResponse,
   type Periodo,
+  type RateBookingRequest,
+  type RatingItem,
+  type RatingSummary,
   type RegisterRequest,
   type SearchParams,
   type SpaceDetail,
@@ -37,6 +40,8 @@ import type {
   BackendAvailability,
   BackendBooking,
   BackendPaymentResult,
+  BackendRating,
+  BackendRatingSummary,
   BackendSpace,
   BackendSpaceCreate,
   BackendSpaceNearby,
@@ -484,6 +489,16 @@ export class BackendApiClient implements ApiClient {
   async myBookings(estado?: EstadoFiltro): Promise<MyBookingsResponse> {
     const bookings = await this.request<BackendBooking[]>('/bookings/me')
 
+    // Reservas que el usuario ya calificó (para no ofrecer calificar de nuevo).
+    // Si falla (p. ej. sin permisos), seguimos sin marcar ninguna.
+    let calificadas = new Set<string>()
+    try {
+      const dadas = await this.request<BackendRating[]>('/ratings/me/given')
+      calificadas = new Set(dadas.map((r) => r.booking_id))
+    } catch {
+      void 0
+    }
+
     const items: BookingListItem[] = await Promise.all(
       bookings.map(async (b) => {
         let titulo = 'Espacio en Bogotá'
@@ -509,6 +524,7 @@ export class BackendApiClient implements ApiClient {
           estado: toEstado(b.status),
           motivo: b.cancellation_reason ?? undefined,
           horasParaInicio: horasParaInicio(b.start_time),
+          yaCalificada: calificadas.has(b.id),
         }
       }),
     )
@@ -539,5 +555,42 @@ export class BackendApiClient implements ApiClient {
   async cancelBooking(id: string): Promise<CancelResponse> {
     const b = await this.request<BackendBooking>(`/bookings/${id}/cancel`, { method: 'POST' })
     return { estado: 'CANCELADA', reembolso: b.refund_amount ?? 0 }
+  }
+
+  // --- Calificaciones (RI-05) -----------------------------------------------
+
+  async rateBooking(body: RateBookingRequest): Promise<RatingItem> {
+    const r = await this.request<BackendRating>('/ratings/', {
+      method: 'POST',
+      body: JSON.stringify({
+        booking_id: body.bookingId,
+        score: body.score,
+        comment: body.comentario?.trim() || null,
+      }),
+    })
+    return mapRating(r)
+  }
+
+  async userRatingSummary(userId: string): Promise<RatingSummary> {
+    const r = await this.request<BackendRatingSummary>(`/ratings/user/${userId}/summary`)
+    return { usuarioId: r.user_id, total: r.total_ratings, promedio: r.average_score }
+  }
+
+  async userRatings(userId: string): Promise<RatingItem[]> {
+    const r = await this.request<BackendRating[]>(`/ratings/user/${userId}`)
+    return r.map(mapRating)
+  }
+}
+
+/** Traduce una calificación del backend al tipo del frontend. */
+function mapRating(r: BackendRating): RatingItem {
+  return {
+    id: r.id,
+    bookingId: r.booking_id,
+    autorId: r.author_id,
+    destinatarioId: r.target_user_id,
+    score: r.score,
+    comentario: r.comment ?? undefined,
+    fecha: r.created_at,
   }
 }

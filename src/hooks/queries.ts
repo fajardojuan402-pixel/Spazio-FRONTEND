@@ -9,6 +9,7 @@ import type {
   CreateSpaceRequest,
   EstadoFiltro,
   PayRequest,
+  RateBookingRequest,
   SearchParams,
   UpdateSpaceRequest,
 } from '../api/types'
@@ -155,5 +156,31 @@ export function useCancelBooking() {
   return useMutation({
     mutationFn: (id: string) => api.cancelBooking(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['bookings', 'me'] }),
+  })
+}
+
+// --- Calificaciones (RI-05) -------------------------------------------------
+
+export function useRateBooking() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: RateBookingRequest) => api.rateBooking(body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['bookings', 'me'] }),
+  })
+}
+
+export function useUserRatingSummary(userId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ['ratings', 'summary', userId],
+    queryFn: () => api.userRatingSummary(userId!),
+    enabled: !!userId && enabled,
+  })
+}
+
+export function useUserRatings(userId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ['ratings', 'user', userId],
+    queryFn: () => api.userRatings(userId!),
+    enabled: !!userId && enabled,
   })
 }

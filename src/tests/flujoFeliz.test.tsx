@@ -30,10 +30,12 @@ describe('Flujo feliz de reserva', () => {
 
   it('FLUJO_buscar_reservar_pagar_confirmar', async () => {
     const user = userEvent.setup()
-    // Sembramos una sesión para pasar las rutas protegidas.
+    // Sembramos una sesión para pasar las rutas protegidas. Usamos un usuario
+    // distinto del anfitrión de los espacios semilla (u-andrea): en la búsqueda
+    // no se muestran los espacios propios, así que un invitado sí puede verlos.
     sessionStorage.setItem(
       'spazio.sesion',
-      JSON.stringify({ jwt: 'jwt-test', cuenta: { id: 'u-andrea', nombre: 'Andrea M.', rolAnfitrion: false } }),
+      JSON.stringify({ jwt: 'jwt-test', cuenta: { id: 'u-invitado', nombre: 'Invitado', rolAnfitrion: false } }),
     )
     renderWithProviders(<App />, { route: '/buscar' })
 

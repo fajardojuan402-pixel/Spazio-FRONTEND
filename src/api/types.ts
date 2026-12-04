@@ -292,6 +292,8 @@ export interface BookingListItem {
   motivo?: string
   /** Horas hasta el inicio (para habilitar cancelar y calcular reembolso). */
   horasParaInicio: number
+  /** Verdadero si esta reserva ya fue calificada por el usuario actual (RI-05). */
+  yaCalificada?: boolean
 }
 
 export type EstadoFiltro = 'todas' | 'confirmada' | 'cancelada' | 'expirada'
@@ -317,4 +319,38 @@ export interface CancelPreviewResponse {
 export interface CancelResponse {
   estado: 'CANCELADA'
   reembolso: number
+}
+
+// ---------------------------------------------------------------------------
+// Calificaciones (RI-05) — endpoints /ratings del backend
+// ---------------------------------------------------------------------------
+
+/** Cuerpo para crear una calificación (POST /ratings/). */
+export interface RateBookingRequest {
+  bookingId: string
+  /** Puntaje entero 1–5. */
+  score: number
+  /** Comentario opcional (máx. 1000). */
+  comentario?: string
+}
+
+/** Una calificación individual. */
+export interface RatingItem {
+  id: string
+  bookingId: string
+  /** Quién la emitió. */
+  autorId: string
+  /** A quién califica. */
+  destinatarioId: string
+  score: number
+  comentario?: string
+  fecha: string // ISO
+}
+
+/** Reputación agregada de un usuario (GET /ratings/user/{id}/summary). */
+export interface RatingSummary {
+  usuarioId: string
+  total: number
+  /** Promedio (1–5) o null si aún no tiene calificaciones. */
+  promedio: number | null
 }

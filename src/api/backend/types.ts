@@ -76,3 +76,19 @@ export interface BackendPaymentResult {
   status: string
   gateway_reference: string | null
 }
+
+export interface BackendRating {
+  id: string
+  booking_id: string
+  author_id: string
+  target_user_id: string
+  score: number
+  comment: string | null
+  created_at: string
+}
+
+export interface BackendRatingSummary {
+  user_id: string
+  total_ratings: number
+  average_score: number | null
+}

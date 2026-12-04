@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarCheck, CalendarX, CircleCheck, Clock, Hash, MapPin, Search as SearchIcon, Timer } from 'lucide-react'
+import { CalendarCheck, CalendarX, CircleCheck, Clock, Hash, MapPin, Search as SearchIcon, Star, Timer } from 'lucide-react'
 import Layout from '../components/layout/Layout'
 import Card from '../components/ui/Card'
 import Badge from '../components/ui/Badge'
@@ -10,6 +10,7 @@ import Skeleton from '../components/ui/Skeleton'
 import Alert from '../components/ui/Alert'
 import EmptyState from '../components/ui/EmptyState'
 import CancelModal from '../features/booking/CancelModal'
+import RateBookingModal from '../features/booking/RateBookingModal'
 import { useMyBookings, useCancelBooking } from '../hooks/queries'
 import { useToast } from '../components/ui/toast'
 import { formatCOP, formatShortDate } from '../lib/format'
@@ -31,6 +32,15 @@ const FILTROS: { id: EstadoFiltro; label: string }[] = [
 ]
 
 /**
+ * ¿Se puede calificar esta reserva? (RI-05). Debe estar confirmada, su periodo
+ * ya debe haber terminado (horasParaInicio <= 0) y no haberse calificado antes.
+ * El backend es la autoridad final; aquí solo decidimos cuándo ofrecer el botón.
+ */
+function sePuedeCalificar(r: BookingListItem): boolean {
+  return r.estado === 'CONFIRMADA' && r.horasParaInicio <= 0 && !r.yaCalificada
+}
+
+/**
  * P-07 Mis reservas (RF-15). Tarjetas de resumen con contadores reales,
  * tabs-filtro funcionales, tabla (que pasa a tarjetas en móvil, RNF-04),
  * banner "Cancela con claridad" y estado vacío. Abre el modal de cancelación.
@@ -42,6 +52,7 @@ export default function MyReservations() {
   const toast = useToast()
   const [aCancelar, setACancelar] = useState<BookingListItem | null>(null)
   const [aVer, setAVer] = useState<BookingListItem | null>(null)
+  const [aCalificar, setACalificar] = useState<BookingListItem | null>(null)
 
   const contadores = data?.contadores ?? { todas: 0, confirmada: 0, cancelada: 0, expirada: 0 }
   const items = data?.items ?? []
@@ -172,8 +183,12 @@ export default function MyReservations() {
                         )}
                       </td>
                       <td className="px-5 py-4 text-right">
-                        {r.estado === 'CONFIRMADA' ? (
+                        {r.estado === 'CONFIRMADA' && r.horasParaInicio > 0 ? (
                           <button onClick={() => setACancelar(r)} className="btn-outline px-4 py-2 text-sm">Cancelar</button>
+                        ) : sePuedeCalificar(r) ? (
+                          <button onClick={() => setACalificar(r)} className="btn-outline px-4 py-2 text-sm">Calificar</button>
+                        ) : r.yaCalificada ? (
+                          <span className="inline-flex items-center gap-1 text-sm font-semibold text-success"><Star size={15} className="fill-success" /> Calificado</span>
                         ) : (
                           <button onClick={() => setAVer(r)} className="text-sm font-semibold text-teal hover:underline">Ver detalles</button>
                         )}
@@ -198,8 +213,12 @@ export default function MyReservations() {
                   </div>
                   <div className="mt-3 flex items-center justify-between">
                     <span className="font-semibold text-ink">{r.monto ? formatCOP(r.monto) : '—'} COP</span>
-                    {r.estado === 'CONFIRMADA' ? (
+                    {r.estado === 'CONFIRMADA' && r.horasParaInicio > 0 ? (
                       <button onClick={() => setACancelar(r)} className="btn-outline px-4 py-2 text-sm">Cancelar</button>
+                    ) : sePuedeCalificar(r) ? (
+                      <button onClick={() => setACalificar(r)} className="btn-outline px-4 py-2 text-sm">Calificar</button>
+                    ) : r.yaCalificada ? (
+                      <span className="inline-flex items-center gap-1 text-sm font-semibold text-success"><Star size={15} className="fill-success" /> Calificado</span>
                     ) : (
                       <button onClick={() => setAVer(r)} className="text-sm font-semibold text-teal hover:underline">Ver detalles</button>
                     )}
@@ -234,6 +253,10 @@ export default function MyReservations() {
 
       {aVer && (
         <ReservationDetailsModal reserva={aVer} open={!!aVer} onClose={() => setAVer(null)} />
+      )}
+
+      {aCalificar && (
+        <RateBookingModal reserva={aCalificar} open={!!aCalificar} onClose={() => setACalificar(null)} />
       )}
     </Layout>
   )

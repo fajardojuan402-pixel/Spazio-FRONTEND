@@ -22,6 +22,9 @@ import type {
   MyBookingsResponse,
   PayRequest,
   PayResponse,
+  RateBookingRequest,
+  RatingItem,
+  RatingSummary,
   RegisterRequest,
   SearchParams,
   SpaceDetail,
@@ -71,4 +74,9 @@ export interface ApiClient {
   myBookings(estado?: EstadoFiltro): Promise<MyBookingsResponse>
   cancelPreview(id: string): Promise<CancelPreviewResponse>
   cancelBooking(id: string): Promise<CancelResponse>
+
+  // Calificaciones (RI-05)
+  rateBooking(body: RateBookingRequest): Promise<RatingItem>
+  userRatingSummary(userId: string): Promise<RatingSummary>
+  userRatings(userId: string): Promise<RatingItem[]>
 }
