@@ -25,10 +25,35 @@ export function toIsoBogota(fechaHora: string): string {
   return `${base}${TZ_OFFSET}`
 }
 
+// Formateador a la hora de pared de Bogotá (America/Bogota, sin DST).
+// Usamos Intl para convertir CUALQUIER instante correcto a la hora local de
+// Bogotá, sin depender de la zona del navegador ni del formato del offset que
+// envíe el backend (UTC con 'Z', '+00:00' o '-05:00'). Reemplaza al cálculo
+// anterior, que restaba 5 h "a mano" y podía desfasar según el caso.
+const BOGOTA_FMT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Bogota',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+})
+
+/**
+ * Convierte un ISO (con zona) a "YYYY-MM-DDTHH:mm" en hora de Bogotá.
+ * Robusto ante distintos formatos de offset y ante la zona horaria del cliente.
+ */
 export function isoEnBogota(iso: string): string {
   const d = new Date(iso)
-  const bogota = new Date(d.getTime() - 5 * 3600 * 1000)
-  return bogota.toISOString().slice(0, 16)
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 16)
+  const partes = BOGOTA_FMT.formatToParts(d).reduce<Record<string, string>>((acc, p) => {
+    if (p.type !== 'literal') acc[p.type] = p.value
+    return acc
+  }, {})
+  // en-CA entrega 'hour' como "24" a medianoche; normalizamos a "00".
+  const hora = partes.hour === '24' ? '00' : partes.hour
+  return `${partes.year}-${partes.month}-${partes.day}T${hora}:${partes.minute}`
 }
 
 export function fechaParte(iso: string): string {

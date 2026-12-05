@@ -114,8 +114,11 @@ export function useRemoveAvailability() {
 // --- Reservas ---------------------------------------------------------------
 
 export function useCreateBooking() {
+  const qc = useQueryClient()
   return useMutation({
     mutationFn: (body: CreateBookingRequest) => api.createBooking(body),
+    // Una reserva nueva retiene el periodo: refrescamos "Mis reservas".
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['bookings', 'me'] }),
   })
 }
 
@@ -128,14 +131,26 @@ export function useBooking(id: string | undefined) {
 }
 
 export function usePayBooking() {
+  const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: PayRequest }) => api.payBooking(id, body),
+    // Tras pagar cambia el estado de la reserva: refrescamos su detalle y la lista.
+    onSuccess: (_data, variables) => {
+      qc.invalidateQueries({ queryKey: ['booking', variables.id] })
+      qc.invalidateQueries({ queryKey: ['bookings', 'me'] })
+    },
   })
 }
 
 export function useReleaseHold() {
+  const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => api.releaseHold(id),
+    // Liberar el hold libera el periodo y puede cambiar la reserva: refrescamos.
+    onSuccess: (_data, id) => {
+      qc.invalidateQueries({ queryKey: ['booking', id] })
+      qc.invalidateQueries({ queryKey: ['bookings', 'me'] })
+    },
   })
 }
 
@@ -162,7 +177,11 @@ export function useCancelBooking() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => api.cancelBooking(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['bookings', 'me'] }),
+    onSuccess: (_data, id) => {
+      qc.invalidateQueries({ queryKey: ['bookings', 'me'] })
+      // También el detalle de esa reserva y su preview de cancelación.
+      qc.invalidateQueries({ queryKey: ['booking', id] })
+    },
   })
 }
 

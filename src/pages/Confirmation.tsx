@@ -91,7 +91,9 @@ export default function Confirmation() {
                 El pago fue rechazado o no hubo respuesta. La reserva no está confirmada. Puedes
                 volver al pago simulado mientras siga vigente la retención.
               </p>
-              {booking.segundosRestantes > 0 ? (
+              {/* Solo se puede reintentar si la reserva SIGUE pendiente de pago
+                  y aún le queda retención; si ya expiró/confirmó, no. */}
+              {booking.estado === 'PENDIENTE_PAGO' && booking.segundosRestantes > 0 ? (
                 <Button onClick={() => navigate(`/pago/${booking.id}`)} className="mt-7" rightIcon={<ArrowRight size={18} />}>
                   Volver al pago simulado
                 </Button>

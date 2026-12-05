@@ -9,6 +9,7 @@ import Alert from '../components/ui/Alert'
 import Skeleton from '../components/ui/Skeleton'
 import Countdown from '../components/ui/Countdown'
 import ReservaResumen from '../features/booking/ReservaResumen'
+import { useQueryClient } from '@tanstack/react-query'
 import { useBooking, useReleaseHold } from '../hooks/queries'
 import { api } from '../api/client'
 import { useToast } from '../components/ui/toast'
@@ -26,13 +27,16 @@ export default function Payment() {
   const toast = useToast()
   const { data: booking, isLoading, isError } = useBooking(bookingId)
   const releaseHold = useReleaseHold()
+  const queryClient = useQueryClient()
   const [procesando, setProcesando] = useState(false)
 
   useEffect(() => {
-    if (booking?.estado === 'EXPIRADA') {
-      navigate(`/confirmacion/${bookingId}?resultado=EXPIRADA`, { replace: true })
+    // Solo se paga una reserva que siga PENDIENTE_PAGO. Si ya está confirmada,
+    // cancelada o expirada, no mostramos el pago: vamos a su confirmación.
+    if (booking && booking.estado !== 'PENDIENTE_PAGO') {
+      navigate(`/confirmacion/${bookingId}?resultado=${booking.estado}`, { replace: true })
     }
-  }, [booking?.estado, bookingId, navigate])
+  }, [booking, bookingId, navigate])
 
   if (isLoading) {
     return (
@@ -65,6 +69,10 @@ export default function Payment() {
         transactionId: tx.id,
         paymentMethod: tx.payment_method_type,
       })
+      // El pago cambió el estado de la reserva: invalidamos para que la
+      // confirmación y "Mis reservas" lean el estado fresco, no el cacheado.
+      queryClient.invalidateQueries({ queryKey: ['booking', booking.id] })
+      queryClient.invalidateQueries({ queryKey: ['bookings', 'me'] })
       navigate(`/confirmacion/${booking.id}?resultado=${res.estado}`)
     } catch {
       toast.show('No pudimos verificar el pago. Inténtalo de nuevo.', 'danger')
@@ -160,7 +168,7 @@ export default function Payment() {
             </div>
             <Countdown
               initialSeconds={booking.segundosRestantes}
-              onExpire={() => navigate(`/confirmacion/${booking.id}?resultado=EXPIRADA`)}
+              onExpire={() => navigate(`/confirmacion/${booking.id}?resultado=EXPIRADA`, { replace: true })}
               onResync={async () => {
                 const fresh = await api.getBooking(booking.id)
                 return fresh.segundosRestantes
