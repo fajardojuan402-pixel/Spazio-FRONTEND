@@ -1,5 +1,3 @@
-// Hooks de TanStack Query sobre el ApiClient: carga, error, reintento y caché.
-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api/client'
 import { useSesion } from '../session/SesionContext'
@@ -14,8 +12,6 @@ import type {
   SearchParams,
   UpdateSpaceRequest,
 } from '../api/types'
-
-// --- Búsqueda y espacios ----------------------------------------------------
 
 export function useSearchSpaces(params: SearchParams, enabled: boolean) {
   return useQuery({
@@ -33,21 +29,15 @@ export function useSpace(id: string | undefined) {
   })
 }
 
-// --- Publicar ---------------------------------------------------------------
-
 export function useCreateSpace() {
   return useMutation({
     mutationFn: (body: CreateSpaceRequest) => api.createSpace(body),
   })
 }
 
-// --- Mis espacios (gestión del anfitrión) -----------------------------------
-
 export function useMySpaces() {
   const { cuenta } = useSesion()
   return useQuery({
-    // Incluimos el id del usuario en la clave para que la caché nunca se
-    // comparta entre cuentas distintas en la misma pestaña.
     queryKey: ['spaces', 'mine', cuenta?.id],
     queryFn: () => api.mySpaces(),
   })
@@ -111,13 +101,10 @@ export function useRemoveAvailability() {
   })
 }
 
-// --- Reservas ---------------------------------------------------------------
-
 export function useCreateBooking() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (body: CreateBookingRequest) => api.createBooking(body),
-    // Una reserva nueva retiene el periodo: refrescamos "Mis reservas".
     onSuccess: () => qc.invalidateQueries({ queryKey: ['bookings', 'me'] }),
   })
 }
@@ -134,7 +121,6 @@ export function usePayBooking() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: PayRequest }) => api.payBooking(id, body),
-    // Tras pagar cambia el estado de la reserva: refrescamos su detalle y la lista.
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ['booking', variables.id] })
       qc.invalidateQueries({ queryKey: ['bookings', 'me'] })
@@ -146,7 +132,6 @@ export function useReleaseHold() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => api.releaseHold(id),
-    // Liberar el hold libera el periodo y puede cambiar la reserva: refrescamos.
     onSuccess: (_data, id) => {
       qc.invalidateQueries({ queryKey: ['booking', id] })
       qc.invalidateQueries({ queryKey: ['bookings', 'me'] })
@@ -157,8 +142,6 @@ export function useReleaseHold() {
 export function useMyBookings(estado: EstadoFiltro) {
   const { cuenta } = useSesion()
   return useQuery({
-    // El id del usuario forma parte de la clave para que las reservas nunca
-    // se compartan entre cuentas distintas en la misma pestaña.
     queryKey: ['bookings', 'me', cuenta?.id, estado],
     queryFn: () => api.myBookings(estado),
   })
@@ -179,13 +162,10 @@ export function useCancelBooking() {
     mutationFn: (id: string) => api.cancelBooking(id),
     onSuccess: (_data, id) => {
       qc.invalidateQueries({ queryKey: ['bookings', 'me'] })
-      // También el detalle de esa reserva y su preview de cancelación.
       qc.invalidateQueries({ queryKey: ['booking', id] })
     },
   })
 }
-
-// --- Calificaciones (RI-05) -------------------------------------------------
 
 export function useRateBooking() {
   const qc = useQueryClient()

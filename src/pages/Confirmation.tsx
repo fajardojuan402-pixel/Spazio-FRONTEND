@@ -10,11 +10,6 @@ import { useBooking } from '../hooks/queries'
 import { formatCOP, formatLongDate } from '../lib/format'
 import type { EstadoReserva } from '../api/types'
 
-/**
- * P-06 Confirmación (RF-07). Muestra UNA sola variante a la vez según el
- * resultado del pago: CONFIRMADA, RECHAZADO/ERROR (pago no completado) o
- * EXPIRADA. Nunca se muestran los tres resultados juntos.
- */
 export default function Confirmation() {
   const { bookingId } = useParams()
   const navigate = useNavigate()
@@ -33,7 +28,6 @@ export default function Confirmation() {
 
   const confirmada = resultado === 'CONFIRMADA'
   const expirada = resultado === 'EXPIRADA'
-  // Rechazado/sin respuesta => "pago no completado".
   const fallido = !confirmada && !expirada
 
   const fecha = booking.inicio.split('T')[0]
@@ -74,7 +68,7 @@ export default function Confirmation() {
               <div className="mt-4">
                 <Link to="/buscar" className="font-semibold text-teal hover:underline">Buscar otro espacio</Link>
               </div>
-              <p className="mt-4 text-sm text-warn">Resultado de un pago simulado. No se cobró dinero real.</p>
+
             </div>
           )}
 
@@ -89,20 +83,18 @@ export default function Confirmation() {
               <h1 className="mt-4 text-4xl font-extrabold text-ink">No se completó el pago</h1>
               <p className="mx-auto mt-3 max-w-md text-subtle">
                 El pago fue rechazado o no hubo respuesta. La reserva no está confirmada. Puedes
-                volver al pago simulado mientras siga vigente la retención.
+                volver a intentar el pago mientras siga vigente la retención.
               </p>
-              {/* Solo se puede reintentar si la reserva SIGUE pendiente de pago
-                  y aún le queda retención; si ya expiró/confirmó, no. */}
               {booking.estado === 'PENDIENTE_PAGO' && booking.segundosRestantes > 0 ? (
                 <Button onClick={() => navigate(`/pago/${booking.id}`)} className="mt-7" rightIcon={<ArrowRight size={18} />}>
-                  Volver al pago simulado
+                  Volver a intentar el pago
                 </Button>
               ) : (
                 <Button onClick={() => navigate('/buscar')} className="mt-7" rightIcon={<ArrowRight size={18} />}>
                   Buscar otro horario
                 </Button>
               )}
-              <p className="mt-4 text-sm text-warn">Resultado de un pago simulado. No se cobró dinero real.</p>
+
             </div>
           )}
 

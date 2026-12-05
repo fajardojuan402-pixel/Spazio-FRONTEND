@@ -25,11 +25,6 @@ export function toIsoBogota(fechaHora: string): string {
   return `${base}${TZ_OFFSET}`
 }
 
-// Formateador a la hora de pared de Bogotá (America/Bogota, sin DST).
-// Usamos Intl para convertir CUALQUIER instante correcto a la hora local de
-// Bogotá, sin depender de la zona del navegador ni del formato del offset que
-// envíe el backend (UTC con 'Z', '+00:00' o '-05:00'). Reemplaza al cálculo
-// anterior, que restaba 5 h "a mano" y podía desfasar según el caso.
 const BOGOTA_FMT = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'America/Bogota',
   year: 'numeric',
@@ -40,10 +35,6 @@ const BOGOTA_FMT = new Intl.DateTimeFormat('en-CA', {
   hour12: false,
 })
 
-/**
- * Convierte un ISO (con zona) a "YYYY-MM-DDTHH:mm" en hora de Bogotá.
- * Robusto ante distintos formatos de offset y ante la zona horaria del cliente.
- */
 export function isoEnBogota(iso: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso.slice(0, 16)
@@ -51,7 +42,6 @@ export function isoEnBogota(iso: string): string {
     if (p.type !== 'literal') acc[p.type] = p.value
     return acc
   }, {})
-  // en-CA entrega 'hour' como "24" a medianoche; normalizamos a "00".
   const hora = partes.hour === '24' ? '00' : partes.hour
   return `${partes.year}-${partes.month}-${partes.day}T${hora}:${partes.minute}`
 }
@@ -84,18 +74,11 @@ export function fotosDe(space: BackendSpace): string[] {
   return [...fotos, ...FOTOS_FALLBACK].slice(0, 3)
 }
 
-/** Un bloque horario concreto (de un día específico). */
 export interface BloqueHorario {
-  desde: string // "HH:mm"
-  hasta: string // "HH:mm"
+  desde: string
+  hasta: string
 }
 
-/**
- * Agrupa los periodos por fecha ("YYYY-MM-DD") devolviendo, para cada día, sus
- * bloques horarios ordenados. NO une horas de días distintos: cada fecha
- * conserva sus propios bloques (p. ej. un día 08:00–12:00 y otro 14:00–18:00
- * quedan separados, no fusionados en 08:00–18:00).
- */
 export function bloquesPorFecha(periodos: Periodo[]): Map<string, BloqueHorario[]> {
   const mapa = new Map<string, BloqueHorario[]>()
   for (const p of periodos) {
@@ -119,8 +102,6 @@ export function derivarHorario(periodos: Periodo[]): {
     return { horario: 'Horario por confirmar', horarioApertura: { desde: '00:00', hasta: '23:00' } }
   }
 
-  // Resumen textual: muestra los rangos horarios DISTINTOS sin fusionar días.
-  // Si todos los días comparten el mismo rango, se muestra uno solo.
   const rangos = new Set<string>()
   let minDesde = '23:59'
   let maxHasta = '00:00'
@@ -137,8 +118,6 @@ export function derivarHorario(periodos: Periodo[]): {
       ? listaRangos[0]
       : `${listaRangos.slice(0, 3).join(' · ')}${listaRangos.length > 3 ? ' …' : ''}`
 
-  // horarioApertura se mantiene como el envolvente (min–max) para compatibilidad,
-  // pero la validación por fecha usa los bloques reales de cada día.
   return { horario, horarioApertura: { desde: minDesde, hasta: maxHasta } }
 }
 

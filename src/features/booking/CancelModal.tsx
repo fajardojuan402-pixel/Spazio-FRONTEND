@@ -7,11 +7,6 @@ import { useCancelPreview } from '../../hooks/queries'
 import { formatCOP, formatShortDate } from '../../lib/format'
 import type { BookingListItem } from '../../api/types'
 
-/**
- * P-08 Modal "¿Cancelar esta reserva?" (RF-08, RN-12). Al abrir llama a
- * /cancel/preview y muestra el reembolso aplicable: 100% con 24 h o más,
- * 0% con menos de 24 h. La confirmación es irreversible y libera el periodo.
- */
 export default function CancelModal({
   reserva,
   open,
@@ -63,7 +58,7 @@ export default function CancelModal({
               Cancelación con {reembolso100 ? '24 h o más' : 'menos de 24 h'}
             </p>
             <p className={`mt-2 text-sm ${reembolso100 ? 'text-success/90' : 'text-warn/90'}`}>
-              Reembolso simulado en COP. No se mueve dinero real.
+              Reembolso en COP según la anticipación de la cancelación.
             </p>
           </div>
           <p className={`text-3xl font-extrabold ${reembolso100 ? 'text-success' : 'text-warn'}`}>

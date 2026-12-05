@@ -2,14 +2,10 @@ import { Check } from 'lucide-react'
 
 const STEPS = [
   { n: 1, label: 'Elige tu espacio' },
-  { n: 2, label: 'Pago simulado' },
+  { n: 2, label: 'Pago' },
   { n: 3, label: 'Confirmación' },
 ] as const
 
-/**
- * Stepper de 3 pasos (P-04 → P-05 → P-06). `current` marca el paso activo;
- * los anteriores se muestran completados. Accesible con aria-current.
- */
 export default function Stepper({ current }: { current: 1 | 2 | 3 }) {
   return (
     <ol className="flex items-center gap-3 text-sm">

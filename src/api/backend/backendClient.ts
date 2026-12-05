@@ -67,14 +67,12 @@ import {
 
 const STORAGE_KEY = 'spazio.sesion'
 
-/** Día de la semana (0=Lun..6=Dom) de un "YYYY-MM-DD", sin desfase UTC. */
 function weekdayDeISO(iso: string): number {
   const [y, m, d] = iso.split('-').map(Number)
-  const js = new Date(y, m - 1, d).getDay() // 0=Dom..6=Sab
-  return (js + 6) % 7 // -> 0=Lun..6=Dom
+  const js = new Date(y, m - 1, d).getDay()
+  return (js + 6) % 7
 }
 
-/** Suma un día a un "YYYY-MM-DD" devolviendo otro "YYYY-MM-DD" (hora local). */
 function sumarDiaISO(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number)
   const dt = new Date(y, m - 1, d + 1)
@@ -201,12 +199,6 @@ export class BackendApiClient implements ApiClient {
   }
 
   async createSpace(body: CreateSpaceRequest): Promise<CreateSpaceResponse> {
-    // Validar los periodos ANTES de crear el espacio. El backend crea y hace
-    // commit del espacio en POST /spaces/ y recién después valida cada
-    // disponibilidad en POST /availabilities/. Si un periodo es inválido (p. ej.
-    // ya terminó respecto a la hora actual), la petición se corta pero el espacio
-    // ya quedó persistido sin horarios: un espacio huérfano. Validar aquí evita
-    // llegar a crear el espacio cuando algún periodo no es publicable.
     const ahora = Date.now()
     for (const p of body.periodos) {
       const inicioMs = new Date(toIsoBogota(`${p.fecha}T${p.desde}`)).getTime()
@@ -272,8 +264,6 @@ export class BackendApiClient implements ApiClient {
 
     return { id: created.id, rolAnfitrionActivado: created.host_role_activated }
   }
-
-  // --- Gestión de "Mis espacios" por el anfitrión (RF-03, RF-05) ------------
 
   async mySpaces(): Promise<HostSpaceItem[]> {
     const spaces = await this.request<BackendSpace[]>('/spaces/my-spaces')
@@ -352,24 +342,16 @@ export class BackendApiClient implements ApiClient {
   async addRecurringAvailability(
     body: AddRecurringAvailabilityRequest,
   ): Promise<AvailabilityItem[]> {
-    // Compatibilidad con el backend "antiguo" (Backend-SPAZIO): no expone
-    // POST /availabilities/recurring. Expandimos la regla recurrente en el
-    // cliente a bloques por cada día coincidente y los creamos uno por uno con
-    // POST /availabilities/ (que sí existe). El comportamiento visible es el
-    // mismo que el endpoint recurrente: genera un bloque por día del rango que
-    // caiga en los weekdays elegidos.
     const ahora = Date.now()
     const creados: AvailabilityItem[] = []
 
     let actual = body.startDate
     let guard = 0
-    // Tope defensivo: ~10 años de días para no colgarse ante fechas corruptas.
     while (actual <= body.endDate && guard < 3660) {
       guard += 1
       if (body.weekdays.includes(weekdayDeISO(actual))) {
         const startIso = toIsoBogota(`${actual}T${body.desde}`)
         const endIso = toIsoBogota(`${actual}T${body.hasta}`)
-        // Omite bloques ya terminados (igual que la validación del backend).
         if (new Date(endIso).getTime() > ahora) {
           const a = await this.request<BackendAvailability>('/availabilities/', {
             method: 'POST',
@@ -489,8 +471,6 @@ export class BackendApiClient implements ApiClient {
   async myBookings(estado?: EstadoFiltro): Promise<MyBookingsResponse> {
     const bookings = await this.request<BackendBooking[]>('/bookings/me')
 
-    // Reservas que el usuario ya calificó (para no ofrecer calificar de nuevo).
-    // Si falla (p. ej. sin permisos), seguimos sin marcar ninguna.
     let calificadas = new Set<string>()
     try {
       const dadas = await this.request<BackendRating[]>('/ratings/me/given')
@@ -557,8 +537,6 @@ export class BackendApiClient implements ApiClient {
     return { estado: 'CANCELADA', reembolso: b.refund_amount ?? 0 }
   }
 
-  // --- Calificaciones (RI-05) -----------------------------------------------
-
   async rateBooking(body: RateBookingRequest): Promise<RatingItem> {
     const r = await this.request<BackendRating>('/ratings/', {
       method: 'POST',
@@ -582,7 +560,6 @@ export class BackendApiClient implements ApiClient {
   }
 }
 
-/** Traduce una calificación del backend al tipo del frontend. */
 function mapRating(r: BackendRating): RatingItem {
   return {
     id: r.id,
